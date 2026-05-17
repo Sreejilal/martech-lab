@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sreeji Lal — Lead Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04070d;--bg2:#070d16;--surface:#0c1520;--surface2:#111e2e;
+  --g1:#00e5a0;--g2:#00aaff;--g3:#7c3aed;
+  --text:#ddeeff;--muted:#5a7a99;
+  --mono:'Space Mono',monospace;--sans:'Syne',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;cursor:none}
+#cur,#cur2{position:fixed;border-radius:50%;pointer-events:none;z-index:9999;top:0;left:0}
+#cur{width:8px;height:8px;background:var(--g1);mix-blend-mode:difference}
+#cur2{width:32px;height:32px;border:1px solid rgba(0,229,160,.5);transition:all .16s ease}
+#bgCanvas{position:fixed;inset:0;z-index:0;opacity:.8}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1;opacity:.35}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 5vw;display:flex;justify-content:space-between;align-items:center;background:rgba(4,7,13,.8);backdrop-filter:blur(24px);border-bottom:1px solid rgba(0,229,160,.07)}
+.logo{font-family:var(--mono);font-size:.8rem;color:var(--g1);letter-spacing:.15em}
+.logo span{color:var(--muted)}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-decoration:none;letter-spacing:.12em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--g1)}
+.nav-hire{font-family:var(--mono);font-size:.68rem;padding:.5rem 1.25rem;border:1px solid rgba(0,229,160,.35);color:var(--g1);letter-spacing:.1em;text-transform:uppercase;background:transparent;cursor:none;text-decoration:none;transition:all .2s}
+.nav-hire:hover{background:rgba(0,229,160,.08);border-color:var(--g1)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:8rem 5vw 4rem;position:relative;z-index:2;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+.hero-inner{max-width:860px;position:relative;z-index:1}
+.hero-chip{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.68rem;color:var(--g1);letter-spacing:.18em;text-transform:uppercase;padding:.4rem 1rem;border:1px solid rgba(0,229,160,.2);background:rgba(0,229,160,.03);margin-bottom:2.5rem;animation:fadeUp .7s ease both}
+.chip-dot{width:6px;height:6px;border-radius:50%;background:var(--g1);animation:blink 1.5s infinite}
+.hero-name{font-size:clamp(3.5rem,8.5vw,7.5rem);font-weight:800;line-height:.92;letter-spacing:-.03em;margin-bottom:1.2rem;animation:fadeUp .7s .1s ease both}
+.hero-name .g{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-role{font-family:var(--mono);font-size:clamp(.72rem,1.2vw,.88rem);color:var(--muted);letter-spacing:.08em;margin-bottom:2.5rem;animation:fadeUp .7s .2s ease both}
+.hero-role .hi{color:var(--g2)}
+.hero-desc{font-size:1.05rem;color:#7090b0;line-height:1.9;max-width:520px;margin-bottom:3rem;animation:fadeUp .7s .3s ease both}
+.hero-desc strong{color:var(--text)}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;animation:fadeUp .7s .4s ease both}
+.btn{padding:.9rem 2.2rem;font-family:var(--mono);font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;cursor:none;transition:all .25s;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);position:relative;overflow:hidden}
+.btn.p{background:linear-gradient(135deg,var(--g1),var(--g2));color:#000}
+.btn.p span{position:relative;z-index:1}
+.btn.p::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#00ffcc,#55ddff);opacity:0;transition:opacity .25s}
+.btn.p:hover::after{opacity:1}
+.btn.g{border:1px solid rgba(0,229,160,.3);color:var(--g1)}
+.btn.g:hover{background:rgba(0,229,160,.07);border-color:var(--g1)}
+
+/* Floating cards */
+.hero-cards{position:absolute;right:5vw;top:50%;transform:translateY(-50%);width:320px;animation:fadeUp .7s .5s ease both}
+.fc{background:rgba(12,21,32,.9);border:1px solid rgba(0,229,160,.1);padding:1.2rem 1.4rem;margin-bottom:.9rem;backdrop-filter:blur(12px);animation:floaty linear infinite}
+.fc:nth-child(1){animation-duration:6s}
+.fc:nth-child(2){animation-duration:7.5s;animation-delay:-.8s;margin-left:1.5rem}
+.fc:nth-child(3){animation-duration:5.5s;animation-delay:-1.6s}
+.fc-label{font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem}
+.fc-val{font-size:1.35rem;font-weight:800;color:var(--text)}
+.fc-val em{font-style:normal;font-size:.8rem;color:var(--g1);margin-left:.2rem}
+.fc-bar{height:2px;background:rgba(255,255,255,.06);margin-top:.7rem;overflow:hidden}
+.fc-fill{height:100%;animation:barFill 2s ease forwards}
+.fc-dot2{float:right;width:5px;height:5px;border-radius:50%;background:var(--g1);animation:blink 1.8s infinite}
+
+/* STATS */
+.stats{position:relative;z-index:2;background:var(--bg2);border-top:1px solid rgba(0,229,160,.07);border-bottom:1px solid rgba(0,229,160,.07);padding:2.5rem 5vw;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem}
+.stat{text-align:center}
+.stat-n{font-size:2.8rem;font-weight:800;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.stat-l{font-family:var(--mono);font-size:.6rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-top:.3rem}
+
+/* SECTIONS */
+section{padding:7rem 5vw;position:relative;z-index:2}
+.s-tag{font-family:var(--mono);font-size:.66rem;color:var(--g1);letter-spacing:.2em;text-transform:uppercase;display:flex;align-items:center;gap:.7rem;margin-bottom:.7rem}
+.s-tag::before{content:'';width:24px;height:1px;background:var(--g1)}
+.s-title{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.02em;margin-bottom:3.5rem}
+
+/* ABOUT */
+.about-wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:5rem;align-items:center}
+.avatar-wrap{position:relative;display:flex;justify-content:center}
+.avatar-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(circle,rgba(0,229,160,.1),transparent 70%);animation:pulse2 3s infinite}
+.avatar-ring{width:290px;height:290px}
+.avatar-ring svg{width:100%;height:100%}
+.about-p{color:#6080a0;line-height:1.95;margin-bottom:1.2rem;font-size:.98rem}
+.about-p strong{color:var(--text)}
+.tagrow{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.5rem}
+.atag{font-family:var(--mono);font-size:.62rem;padding:.3rem .8rem;border:1px solid rgba(0,229,160,.18);color:var(--g1);background:rgba(0,229,160,.03);letter-spacing:.08em}
+
+/* TIMELINE */
+.exp-bg{background:var(--bg2)}
+.timeline{padding-left:1.5rem;border-left:1px solid rgba(0,229,160,.12)}
+.ti{position:relative;padding:0 0 3rem 2.25rem;opacity:0;transform:translateX(-24px);transition:opacity .55s ease,transform .55s ease}
+.ti.vis{opacity:1;transform:none}
+.ti::before{content:'';position:absolute;left:-2.4rem;top:.35rem;width:10px;height:10px;border-radius:50%;background:var(--bg2);border:2px solid rgba(0,229,160,.5);box-shadow:0 0 10px rgba(0,229,160,.3);transition:all .3s}
+.ti:hover::before{background:var(--g1);box-shadow:0 0 16px var(--g1)}
+.tco{font-family:var(--mono);font-size:.62rem;color:var(--g2);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.2rem}
+.trole{font-size:1.12rem;font-weight:700;margin-bottom:.2rem}
+.tperiod{font-family:var(--mono);font-size:.62rem;color:var(--muted);margin-bottom:.85rem}
+.tdesc{color:#6080a0;font-size:.93rem;line-height:1.8}
+.ttags{display:flex;flex-wrap:wrap;gap:.35rem;margin-top:.85rem}
+.ttag{font-family:var(--mono);font-size:.58rem;padding:.18rem .6rem;background:var(--surface);color:var(--muted);border:1px solid rgba(255,255,255,.05);letter-spacing:.05em}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.scard{background:var(--surface);border:1px solid rgba(255,255,255,.05);padding:1.85rem;position:relative;overflow:hidden;transition:border-color .3s,transform .3s;opacity:0;transform:translateY(24px)}
+.scard.vis{opacity:1;transform:none}
+.scard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,229,160,.05),transparent 50%);opacity:0;transition:opacity .3s}
+.scard::after{content:'';position:absolute;top:0;left:0;width:3px;height:0;background:linear-gradient(to bottom,var(--g1),var(--g2));transition:height .35s ease}
+.scard:hover{border-color:rgba(0,229,160,.2);transform:translateY(-5px) !important}
+.scard:hover::before{opacity:1}
+.scard:hover::after{height:100%}
+.scard-top{display:flex;align-items:center;gap:.75rem;margin-bottom:1.2rem}
+.scard-icon{width:34px;height:34px;background:rgba(0,229,160,.07);border:1px solid rgba(0,229,160,.14);display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.scard-title{font-size:.88rem;font-weight:700}
+.slist{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.slist li{font-family:var(--mono);font-size:.65rem;color:var(--muted);display:flex;align-items:center;gap:.45rem}
+.slist li::before{content:'▸';color:var(--g1);font-size:.5rem;flex-shrink:0}
+
+/* PROJECTS */
+.proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.4rem}
+.pcard{background:var(--surface);border:1px solid rgba(255,255,255,.05);padding:2rem;transition:all .35s;position:relative;overflow:hidden;opacity:0;transform:translateY(28px)}
+.pcard.vis{opacity:1;transform:none}
+.pcard::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--g1),var(--g2));transform:scaleX(0);transform-origin:left;transition:transform .35s ease}
+.pcard:hover{border-color:rgba(0,229,160,.18);transform:translateY(-7px) !important;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.pcard:hover::after{transform:scaleX(1)}
+.pnum{font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.12em;margin-bottom:.7rem}
+.ptitle{font-size:1.08rem;font-weight:700;margin-bottom:.7rem}
+.pdesc{font-size:.88rem;color:#6080a0;line-height:1.75;margin-bottom:1.2rem}
+.pbadge{font-family:var(--mono);font-size:.58rem;padding:.22rem .7rem;letter-spacing:.1em;text-transform:uppercase;display:inline-block}
+.pbadge.live{background:rgba(0,229,160,.09);color:var(--g1);border:1px solid rgba(0,229,160,.28)}
+.pbadge.soon{background:rgba(0,170,255,.09);color:var(--g2);border:1px solid rgba(0,170,255,.28)}
+
+/* CERTS */
+.cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.certcard{background:var(--surface);border:1px solid rgba(255,255,255,.05);padding:1.4rem;transition:all .25s;opacity:0;transform:translateY(16px)}
+.certcard.vis{opacity:1;transform:none}
+.certcard:hover{border-color:rgba(0,229,160,.18);background:var(--surface2);transform:translateY(-3px) !important}
+.cert-iss{font-family:var(--mono);font-size:.58rem;color:var(--g1);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.45rem}
+.cert-name{font-size:.82rem;font-weight:600;color:var(--text);line-height:1.4}
+
+/* CONTACT */
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.c-heading{font-size:clamp(2rem,4vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:1rem}
+.c-heading span{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.c-sub{color:var(--muted);line-height:1.8;margin-bottom:2rem;font-size:.93rem}
+.clinks{display:flex;flex-direction:column;gap:.8rem}
+.clink{display:flex;align-items:center;gap:1rem;padding:1rem 1.4rem;background:var(--surface);border:1px solid rgba(255,255,255,.06);text-decoration:none;color:var(--text);transition:all .25s;position:relative;overflow:hidden}
+.clink::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--g1),var(--g2));transform:scaleY(0);transform-origin:top;transition:transform .25s}
+.clink:hover{border-color:rgba(0,229,160,.18);background:var(--surface2);transform:translateX(5px)}
+.clink:hover::before{transform:scaleY(1)}
+.clink-icon{width:36px;height:36px;background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.14);display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0}
+.clink-lbl{font-family:var(--mono);font-size:.58rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.12rem}
+.clink-val{font-size:.83rem;font-weight:600}
+
+footer{position:relative;z-index:2;padding:1.6rem 5vw;border-top:1px solid rgba(0,229,160,.07);display:flex;justify-content:space-between;align-items:center;background:var(--bg2)}
+footer p{font-family:var(--mono);font-size:.62rem;color:var(--muted)}
+footer .g{color:var(--g1)}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes barFill{from{width:0}to{width:var(--fw)}}
+@keyframes pulse2{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes spinRing{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes spinRingR{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+
+@media(max-width:960px){
+  .nav-links,.hero-cards{display:none}
+  nav{padding:1.2rem 4vw}
+  section{padding:5rem 4vw}
+  .hero{padding:7rem 4vw 3rem}
+  .stats{grid-template-columns:repeat(2,1fr);padding:2rem 4vw}
+  .about-wrap,.contact-inner{grid-template-columns:1fr}
+  .skills-grid,.proj-grid,.cert-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<nav>
+  <div class="logo">SL<span>://</span>portfolio</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#contact" class="nav-hire">Hire Me</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="orb" style="width:560px;height:560px;background:rgba(0,229,160,.055);top:-120px;right:-80px"></div>
+  <div class="orb" style="width:380px;height:380px;background:rgba(0,170,255,.045);bottom:-60px;left:25%"></div>
+  <div class="orb" style="width:260px;height:260px;background:rgba(124,58,237,.04);top:40%;left:-60px"></div>
+  
+  <div class="hero-inner">
+    <div class="hero-chip"><span class="chip-dot"></span>Open to Senior Roles Globally</div>
+    <h1 class="hero-name">Sreeji<br><span class="g">Lal.</span></h1>
+    <p class="hero-role"><span class="hi">Lead Engineer</span> &nbsp;·&nbsp; Air India &nbsp;·&nbsp; ex-EY</p>
+    <p class="hero-desc"><strong>11 years</strong> in B2B marketing technology and automation — an engineer and AI enthusiast building smarter systems across CRM, loyalty, and intelligent workflows.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn p"><span>View Projects</span></a>
+      <a href="#contact" class="btn g">Get in Touch</a>
+    </div>
+  </div>
+
+  <div class="hero-cards">
+    <div class="fc">
+      <div class="fc-dot2"></div>
+      <div class="fc-label">Loyalty Database</div>
+      <div class="fc-val">10M+ <em>members</em></div>
+      <div class="fc-bar"><div class="fc-fill" style="--fw:90%;background:linear-gradient(90deg,var(--g1),var(--g2))"></div></div>
+    </div>
+    <div class="fc">
+      <div class="fc-dot2" style="background:var(--g2)"></div>
+      <div class="fc-label">Hours Saved / Month</div>
+      <div class="fc-val">20h <em>via AI</em></div>
+      <div class="fc-bar"><div class="fc-fill" style="--fw:65%;background:linear-gradient(90deg,var(--g2),var(--g3))"></div></div>
+    </div>
+    <div class="fc">
+      <div class="fc-dot2" style="background:var(--g3)"></div>
+      <div class="fc-label">Global Reach at EY</div>
+      <div class="fc-val">40+ <em>countries</em></div>
+      <div class="fc-bar"><div class="fc-fill" style="--fw:80%;background:linear-gradient(90deg,var(--g3),var(--g2))"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat"><div class="stat-n" data-target="11">0+</div><div class="stat-l">Years Experience</div></div>
+  <div class="stat"><div class="stat-n">10M+</div><div class="stat-l">Loyalty Members</div></div>
+  <div class="stat"><div class="stat-n" data-target="40">0+</div><div class="stat-l">Countries at EY</div></div>
+  <div class="stat"><div class="stat-n" data-target="100">0+</div><div class="stat-l">Campaigns Managed</div></div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="s-tag">About</div>
+  <div class="about-wrap">
+    <div class="avatar-wrap">
+      <div class="avatar-glow"></div>
+      <div style="width:290px;height:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative">
+        <div style="position:relative;z-index:1;text-align:center">
+          <div style="font-family:var(--sans);font-size:4.5rem;font-weight:800;background:linear-gradient(135deg,var(--g1),var(--g2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:-.02em;line-height:1;margin-bottom:.5rem">AI</div>
+          <div style="font-family:var(--sans);font-size:2.2rem;font-weight:800;color:var(--g1);margin:0 0 .5rem 0">+</div>
+          <div style="font-family:var(--sans);font-size:2.8rem;font-weight:800;color:var(--text);letter-spacing:-.01em;line-height:1">MARKETING</div>
+          <div style="margin-top:1.5rem;display:flex;gap:.6rem;justify-content:center">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--g1);animation:blink 1.5s infinite"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--g2);animation:blink 1.8s infinite"></div>
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--g3);animation:blink 2.1s infinite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="avatar-ring" style="display:none">
+        <svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#00e5a0"/><stop offset="100%" stop-color="#00aaff"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#00aaff"/>
+            </linearGradient>
+          </defs>
+          <g style="transform-origin:150px 150px;animation:spinRing 22s linear infinite">
+            <circle cx="150" cy="150" r="142" fill="none" stroke="url(#lg1)" stroke-width=".6" stroke-dasharray="10 16" opacity=".45"/>
+          </g>
+          <g style="transform-origin:150px 150px;animation:spinRingR 15s linear infinite">
+            <circle cx="150" cy="150" r="122" fill="none" stroke="rgba(0,170,255,.2)" stroke-width=".5" stroke-dasharray="5 10"/>
+          </g>
+          <polygon points="150,22 264,84 264,216 150,278 36,216 36,84" fill="#0c1520" stroke="url(#lg1)" stroke-width="1.2" opacity=".9"/>
+          <g stroke="rgba(0,229,160,.07)" stroke-width=".5">
+            <line x1="150" y1="22" x2="150" y2="278"/>
+            <line x1="36" y1="84" x2="264" y2="216"/>
+            <line x1="264" y1="84" x2="36" y2="216"/>
+            <circle cx="150" cy="150" r="55" fill="none"/>
+          </g>
+          <text x="150" y="136" text-anchor="middle" fill="url(#lg1)" font-family="Syne,sans-serif" font-size="58" font-weight="800">SL</text>
+          <text x="150" y="172" text-anchor="middle" fill="rgba(90,122,153,.75)" font-family="Space Mono,monospace" font-size="8.5" letter-spacing="5.5">MARTECH.AI</text>
+          <g style="transform-origin:150px 150px;animation:spinRing 9s linear infinite">
+            <circle cx="292" cy="150" r="5.5" fill="var(--g1)" opacity=".9"/>
+          </g>
+          <g style="transform-origin:150px 150px;animation:spinRingR 13s linear infinite">
+            <circle cx="272" cy="150" r="3.5" fill="var(--g2)" opacity=".7"/>
+          </g>
+          <circle cx="150" cy="22" r="3.5" fill="var(--g1)"><animate attributeName="opacity" values=".3;1;.3" dur="2s" repeatCount="indefinite"/></circle>
+          <circle cx="264" cy="84" r="3.5" fill="var(--g2)"><animate attributeName="opacity" values="1;.3;1" dur="2.8s" repeatCount="indefinite"/></circle>
+          <circle cx="264" cy="216" r="3.5" fill="var(--g1)"><animate attributeName="opacity" values=".5;1;.5" dur="1.9s" repeatCount="indefinite"/></circle>
+          <circle cx="150" cy="278" r="3.5" fill="var(--g2)"><animate attributeName="opacity" values="1;.4;1" dur="3.2s" repeatCount="indefinite"/></circle>
+          <circle cx="36" cy="216" r="3.5" fill="var(--g1)"><animate attributeName="opacity" values=".4;1;.4" dur="2.3s" repeatCount="indefinite"/></circle>
+          <circle cx="36" cy="84" r="3.5" fill="var(--g2)"><animate attributeName="opacity" values="1;.5;1" dur="1.7s" repeatCount="indefinite"/></circle>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <div class="s-title" style="font-size:2rem;margin-bottom:1.5rem">11 years. Two industry giants.<br>One clear focus.</div>
+      <p class="about-p">I work across the full digital marketing stack — from <strong>CRM and automation to analytics and content</strong> — across aviation, consulting, and B2B. At EY I was part of a global team supporting operations across 40+ countries.</p>
+      <p class="about-p">At Air India I lead loyalty and B2B marketing technology, while actively using <strong>Claude Code and GitHub Copilot</strong> to automate workflows and save real hours every month.</p>
+      <p class="about-p">I'm building in <strong>Python, AI agents, MCP tools and LangGraph</strong> — because the next generation of marketing leaders will design and build intelligent systems, not just brief someone else to do it.</p>
+      <div class="tagrow">
+        <span class="atag">Kochi, India</span><span class="atag">Open to Remote</span><span class="atag">Open to Relocate</span><span class="atag">B.Tech CS · 2010</span><span class="atag">MBA IT & Finance</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="exp-bg">
+  <div class="orb" style="width:360px;height:360px;background:rgba(124,58,237,.04);top:0;right:0"></div>
+  <div class="s-tag">Experience</div>
+  <div class="s-title">Career Timeline</div>
+  <div class="timeline">
+    <div class="ti">
+      <div class="tco">Air India Limited</div>
+      <div class="trole">Lead Engineer — Digital Marketing</div>
+      <div class="tperiod">June 2025 – Present · Kochi</div>
+      <div class="tdesc">Automated HTML email production using Claude Code, saving 20 hours/month. Managing loyalty campaigns for 10M+ member database. Building Adobe RTCDP audience segments and using AI tools daily to accelerate campaign operations.</div>
+      <div class="ttags"><span class="ttag">Claude Code</span><span class="ttag">Adobe RTCDP</span><span class="ttag">Adobe Analytics</span><span class="ttag">GitHub Copilot</span><span class="ttag">AI Automation</span></div>
+    </div>
+    <div class="ti">
+      <div class="tco">Air India Limited</div>
+      <div class="trole">Senior Associate — Digital Marketing</div>
+      <div class="tperiod">April 2024 – May 2025 · Kochi</div>
+      <div class="tdesc">Led B2B campaigns targeting travel agents via Adobe Campaign, driving 20% engagement increase. Contributed to Air India–Vistara digital merger with SEO redirect mapping, landing page migration and analytics impact reporting.</div>
+      <div class="ttags"><span class="ttag">Adobe Campaign</span><span class="ttag">B2B Marketing</span><span class="ttag">SEO</span><span class="ttag">CRM</span><span class="ttag">Adobe Analytics</span></div>
+    </div>
+    <div class="ti">
+      <div class="tco">Ernst & Young (EY)</div>
+      <div class="trole">Digital Experience Specialist</div>
+      <div class="tperiod">Feb 2023 – Mar 2024 · Kochi</div>
+      <div class="tdesc">AEM subject matter expert for ey.com migration to AEM Cloud. Trained 90+ member team on existing workflows. Built Power BI dashboards and Adobe Analytics reports for global digital operations.</div>
+      <div class="ttags"><span class="ttag">AEM Cloud</span><span class="ttag">Power BI</span><span class="ttag">Adobe Analytics</span><span class="ttag">Training Lead</span></div>
+    </div>
+    <div class="ti">
+      <div class="tco">Ernst & Young (EY)</div>
+      <div class="trole">Digital Channels Coordinator</div>
+      <div class="tperiod">Dec 2019 – Jan 2023 · Kochi</div>
+      <div class="tdesc">Managed 100+ EMEIA Financial Services campaigns end-to-end. SEO optimisation, audience targeting, Adobe Activity Map heatmaps and Haiilo employee advocacy across the EMEIA region.</div>
+      <div class="ttags"><span class="ttag">EMEIA Campaigns</span><span class="ttag">SEO</span><span class="ttag">Haiilo</span><span class="ttag">Adobe Analytics</span><span class="ttag">Power BI</span></div>
+    </div>
+    <div class="ti">
+      <div class="tco">Ernst & Young (EY)</div>
+      <div class="trole">Marketing Assistant</div>
+      <div class="tperiod">Sep 2017 – Dec 2019 · Kochi</div>
+      <div class="tdesc">Managed 100+ email marketing campaigns, newsletters and On24 webcasts for EMEIA FS events. Delivered weekly performance reports to senior managers and campaign managers.</div>
+      <div class="ttags"><span class="ttag">Email Marketing</span><span class="ttag">On24 Webcasts</span><span class="ttag">Campaign Analytics</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="s-tag">Capabilities</div>
+  <div class="s-title">Skills & Stack</div>
+  <div class="skills-grid">
+    <div class="scard"><div class="scard-top"><div class="scard-icon">⚡</div><div class="scard-title">Marketing Technology</div></div><ul class="slist"><li>Adobe Campaign Manager</li><li>Adobe Experience Manager</li><li>Adobe Real-Time CDP</li><li>Adobe Analytics</li><li>CRM Platforms</li><li>Loyalty Automation</li></ul></div>
+    <div class="scard"><div class="scard-top"><div class="scard-icon">🤖</div><div class="scard-title">AI & Automation</div></div><ul class="slist"><li>Claude Code</li><li>GitHub Copilot</li><li>AI Agents & MCP Tools</li><li>LangGraph (Learning)</li><li>n8n Workflow Automation</li><li>Prompt Engineering</li></ul></div>
+    <div class="scard"><div class="scard-top"><div class="scard-icon">📊</div><div class="scard-title">Data & Analytics</div></div><ul class="slist"><li>Power BI</li><li>Python · Pandas · NumPy</li><li>SQL</li><li>Tableau</li><li>Adobe Analytics</li><li>Data Visualisation</li></ul></div>
+    <div class="scard"><div class="scard-top"><div class="scard-icon">🎯</div><div class="scard-title">B2B & Campaigns</div></div><ul class="slist"><li>B2B Campaign Strategy</li><li>Email Marketing</li><li>Audience Segmentation</li><li>SEO & Redirect Mapping</li><li>Performance Reporting</li><li>Marketing Automation</li></ul></div>
+    <div class="scard"><div class="scard-top"><div class="scard-icon">☁️</div><div class="scard-title">Platforms & Cloud</div></div><ul class="slist"><li>AWS Fundamentals</li><li>AEM Cloud</li><li>GitHub</li><li>Replit AI</li><li>On24 Webcasts</li><li>Haiilo Advocacy</li></ul></div>
+    <div class="scard"><div class="scard-top"><div class="scard-icon">🧠</div><div class="scard-title">Currently Learning</div></div><ul class="slist"><li>Python Advanced</li><li>Machine Learning</li><li>Deep Learning · TensorFlow</li><li>LangChain & LangGraph</li><li>AI Agent Architecture</li><li>IIT Palakkad — Data Science & GenAI</li></ul></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" style="background:var(--bg2)">
+  <div class="orb" style="width:320px;height:320px;background:rgba(0,229,160,.05);bottom:0;left:0"></div>
+  <div class="s-tag">Portfolio</div>
+  <div class="s-title">Projects</div>
+  <div class="proj-grid">
+    <div class="pcard">
+      <div class="pnum">01 / REAL-TIME DATA</div>
+      <div class="ptitle">Flight Price Aggregator</div>
+      <div class="pdesc">Live comparison dashboard showing Air India fares vs OTA prices (MakeMyTrip, Cleartrip, Google Flights) with real-time price tracking and alerts. Built with Python web scraping + interactive frontend.</div>
+      <div class="ttags" style="margin-bottom:1.2rem"><span class="ttag">Python</span><span class="ttag">Web Scraping</span><span class="ttag">Real-Time Dashboard</span></div>
+      <span class="pbadge live">Building</span>
+    </div>
+    <div class="pcard">
+      <div class="pnum">02 / AI AUTOMATION</div>
+      <div class="ptitle">AI Email Subject Line Scorer</div>
+      <div class="pdesc">Upload B2B email campaigns and get AI-powered open rate predictions + actionable improvement suggestions. Uses Claude API with historical performance data for training.</div>
+      <div class="ttags" style="margin-bottom:1.2rem"><span class="ttag">Claude API</span><span class="ttag">Python</span><span class="ttag">Marketing AI</span></div>
+      <span class="pbadge live">Building</span>
+    </div>
+    <div class="pcard">
+      <div class="pnum">03 / BRAND INTELLIGENCE</div>
+      <div class="ptitle">Airline Brand Sentiment Monitor</div>
+      <div class="pdesc">Real-time social media sentiment analysis tracking Air India and competitor brands across Twitter, Reddit and reviews. AI-powered sentiment scoring with trend alerts and crisis detection.</div>
+      <div class="ttags" style="margin-bottom:1.2rem"><span class="ttag">Python</span><span class="ttag">NLP</span><span class="ttag">Sentiment Analysis</span></div>
+      <span class="pbadge live">Building</span>
+    </div>
+    <div class="pcard">
+      <div class="pnum">04 / AVIATION DATA</div>
+      <div class="ptitle">Air India Live Flight Tracker</div>
+      <div class="pdesc">Real-time Air India fleet monitor using Flightradar24 API. Track live flight status, route analytics, on-time performance metrics and operational insights with interactive map visualization.</div>
+      <div class="ttags" style="margin-bottom:1.2rem"><span class="ttag">Flightradar24 API</span><span class="ttag">Real-Time Data</span><span class="ttag">Dashboard</span></div>
+      <span class="pbadge live">Building</span>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS -->
+<section id="certs">
+  <div class="s-tag">Credentials</div>
+  <div class="s-title">Certifications</div>
+  <div class="cert-grid">
+    <div class="certcard"><div class="cert-iss">IIT Palakkad TIH</div><div class="cert-name">Advanced Certification in Data Science with Generative AI</div></div>
+    <div class="certcard"><div class="cert-iss">LinkedIn Learning</div><div class="cert-name">Prompt Engineering: How to Talk to the AIs</div></div>
+    <div class="certcard"><div class="cert-iss">MongoDB University</div><div class="cert-name">Indexing Design Fundamentals</div></div>
+    <div class="certcard"><div class="cert-iss">MongoDB University</div><div class="cert-name">Query Optimization Techniques</div></div>
+    <div class="certcard"><div class="cert-iss">LinkedIn Learning</div><div class="cert-name">Technical SEO</div></div>
+    <div class="certcard"><div class="cert-iss">DeepLearning.AI</div><div class="cert-name">Deep Learning & Python Fundamentals</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background:var(--bg2)">
+  <div class="contact-inner">
+    <div>
+      <div class="s-tag">Contact</div>
+      <h2 class="c-heading">Let's build something <span>intelligent</span> together.</h2>
+      <p class="c-sub">Open to senior roles globally in MarTech, AI-powered marketing, digital consulting or product — wherever the intersection of marketing and AI is taken seriously.</p>
+      <form id="contactForm" style="margin-top:2rem">
+        <input type="text" id="name" placeholder="Your Name" required style="width:100%;padding:.85rem 1.1rem;margin-bottom:.9rem;background:var(--surface);border:1px solid rgba(0,229,160,.15);color:var(--text);font-family:var(--mono);font-size:.74rem;outline:none">
+        <input type="email" id="email" placeholder="Your Email" required style="width:100%;padding:.85rem 1.1rem;margin-bottom:.9rem;background:var(--surface);border:1px solid rgba(0,229,160,.15);color:var(--text);font-family:var(--mono);font-size:.74rem;outline:none">
+        <textarea id="message" placeholder="Your Message" required rows="4" style="width:100%;padding:.85rem 1.1rem;margin-bottom:.9rem;background:var(--surface);border:1px solid rgba(0,229,160,.15);color:var(--text);font-family:var(--mono);font-size:.74rem;outline:none;resize:vertical"></textarea>
+        <button type="submit" class="btn p" style="border:none;cursor:pointer"><span>Send Message</span></button>
+      </form>
+    </div>
+    <div class="clinks">
+      <a href="https://linkedin.com/in/sreejilal" target="_blank" class="clink"><div class="clink-icon">in</div><div><div class="clink-lbl">LinkedIn</div><div class="clink-val">linkedin.com/in/sreejilal</div></div></a>
+      <a href="https://github.com/SreejiLalMarTech" target="_blank" class="clink"><div class="clink-icon">⌥</div><div><div class="clink-lbl">GitHub</div><div class="clink-val">github.com/SreejiLalMarTech</div></div></a>
+      <div class="clink"><div class="clink-icon">📍</div><div><div class="clink-lbl">Location</div><div class="clink-val">Kochi, Kerala · Open to Remote & Global</div></div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 <span class="g">Sreeji Lal</span> — Lead Engineer</p>
+  <p>Built with <span class="g">Claude Code</span> · Deployed on GitHub Pages</p>
+</footer>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX;my=e.clientY;
+  cur.style.transform=`translate(${mx-4}px,${my-4}px)`;
+});
+(function loop(){
+  rx+=(mx-rx)*.13;ry+=(my-ry)*.13;
+  cur2.style.transform=`translate(${rx-16}px,${ry-16}px)`;
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur2.style.transform+=` scale(1.6)`;cur2.style.borderColor='var(--g1)';cur2.style.opacity='1'});
+  el.addEventListener('mouseleave',()=>{cur2.style.borderColor='rgba(0,229,160,.5)';cur2.style.opacity='1'});
+});
+
+// PARTICLE CANVAS
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+
+class P{
+  constructor(){this.reset()}
+  reset(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.vx=(Math.random()-.5)*.28;this.vy=(Math.random()-.5)*.28;
+    this.r=Math.random()*1.4+.3;
+    this.a=Math.random()*.45+.08;
+    this.col=Math.random()>.55?'0,229,160':'0,170,255';
+  }
+  update(){
+    this.x+=this.vx;this.y+=this.vy;
+    // mouse attraction
+    const dx=pmx-this.x,dy=pmy-this.y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<200){this.vx+=dx/d*.018;this.vy+=dy/d*.018}
+    this.vx*=.99;this.vy*=.99;
+    if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset();
+  }
+  draw(){
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(${this.col},${this.a})`;ctx.fill();
+  }
+}
+
+let pmx=W/2,pmy=H/2;
+document.addEventListener('mousemove',e=>{pmx=e.clientX;pmy=e.clientY});
+const pts=Array.from({length:130},()=>new P());
+
+function drawLines(){
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<95){
+        ctx.beginPath();
+        ctx.strokeStyle=`rgba(0,229,160,${.07*(1-d/95)})`;
+        ctx.lineWidth=.35;
+        ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.stroke();
+      }
+    }
+  }
+}
+
+(function anim(){
+  ctx.clearRect(0,0,W,H);
+  pts.forEach(p=>{p.update();p.draw()});
+  drawLines();
+  requestAnimationFrame(anim);
+})();
+
+// COUNT UP
+const counters=document.querySelectorAll('[data-target]');
+const cObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting)return;
+    const el=e.target,target=+el.dataset.target;
+    let n=0;const inc=target/55;
+    const t=setInterval(()=>{
+      n+=inc;if(n>=target){n=target;clearInterval(t)}
+      el.textContent=Math.floor(n)+'+';
+    },16);
+    cObs.unobserve(el);
+  });
+},{threshold:.5});
+counters.forEach(c=>cObs.observe(c));
+
+// SCROLL REVEAL
+const rObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')});
+},{threshold:.1});
+document.querySelectorAll('.ti,.scard,.pcard,.certcard').forEach(el=>rObs.observe(el));
+
+// STAGGER DELAYS
+document.querySelectorAll('.scard').forEach((el,i)=>{el.style.transitionDelay=`${(i%3)*.08}s`});
+document.querySelectorAll('.pcard').forEach((el,i)=>{el.style.transitionDelay=`${(i%2)*.1}s`});
+document.querySelectorAll('.certcard').forEach((el,i)=>{el.style.transitionDelay=`${(i%3)*.07}s`});
+document.querySelectorAll('.ti').forEach((el,i)=>{el.style.transitionDelay=`${i*.07}s`});
+
+// CONTACT FORM
+document.getElementById('contactForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  const name=document.getElementById('name').value;
+  const email=document.getElementById('email').value;
+  const message=document.getElementById('message').value;
+  const subject=`Portfolio Contact from ${name}`;
+  const body=`Name: ${name}%0D%0AEmail: ${email}%0D%0A%0D%0AMessage:%0D%0A${encodeURIComponent(message)}`;
+  window.location.href=`mailto:sreejilal2016@gmail.com?subject=${encodeURIComponent(subject)}&body=${body}`;
+});
+</script>
+</body>
+</html>
